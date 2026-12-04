@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ropa interior · Lindverne Sunbringer</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0d1016;
+               font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #e8ecf4; }
+  #app { position: fixed; inset: 0; }
+  canvas { display: block; }
+  .panel { position: fixed; z-index: 10; background: rgba(16,20,28,.78);
+           border: 1px solid rgba(255,255,255,.08); border-radius: 12px;
+           backdrop-filter: blur(8px); padding: 10px 12px; }
+  #hud { top: 14px; left: 14px; max-width: 330px; }
+  #hud h1 { margin: 0 0 2px; font-size: 15px; letter-spacing: .3px; }
+  #hud .sub { color: #9aa4b8; font-size: 12px; margin-bottom: 8px; }
+  #views { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  button { background: #1d2634; color: #e8ecf4; border: 1px solid rgba(255,255,255,.1);
+           border-radius: 8px; padding: 6px 9px; font-size: 12px; cursor: pointer; }
+  button:hover { background: #28374d; }
+  button.on { background: #3b6ea5; border-color: #5a8fc7; }
+  #suits { display: flex; flex-wrap: wrap; gap: 6px; }
+  #bar { bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; align-items: center; }
+  #stats { bottom: 14px; left: 14px; color: #9aa4b8; font-size: 12px; }
+  #load { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+          background: #0d1016; z-index: 20; flex-direction: column; gap: 12px; }
+  .spin { width: 34px; height: 34px; border: 3px solid #2a3547; border-top-color: #6fa8ff;
+          border-radius: 50%; animation: sp 1s linear infinite; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  #err { color: #ff9a9a; max-width: 420px; text-align: center; }
+</style>
+<script type="importmap">
+  { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/" } }
+</script>
+</head>
+<body>
+  <div id="app"></div>
+
+  <div id="hud" class="panel">
+    <h1>Ropa interior · Lindverne</h1>
+    <div class="sub">4 variantes · la capa interior asoma por el diamante del corsé y la apertura de la falda</div>
+    <div id="views">
+      <button data-view="front">Frontal</button>
+      <button data-view="side">Lateral</button>
+      <button data-view="threequarter">3/4</button>
+      <button data-view="face">Cara</button>
+      <button data-view="back">Espalda</button>
+    </div>
+    <div id="suits"></div>
+  </div>
+
+  <div id="bar" class="panel">
+    <button id="rot" class="on">⟳ Rotar</button>
+    <button id="mat">Material</button>
+    <button id="wire">Alambre</button>
+  </div>
+
+  <div id="stats" class="panel">cargando…</div>
+
+  <div id="load"><div class="spin"></div><div id="err"></div></div>
+
+  <script>
+    const SUITS = [
+      ['negro', 'Negro técnico'],
+      ['blanco', 'Blanco'],
+      ['azul', 'Azul noche'],
+      ['rojo', 'Rojo'],
+    ];
+    const box = document.getElementById('suits');
+    const actual = (new URLSearchParams(location.search).get('glb') || 'lindverne.glb')
+      .replace(/^suit_/, '').replace(/\.glb$/, '');
+    for (const [key, label] of SUITS) {
+      const b = document.createElement('button');
+      b.textContent = label;
+      b.dataset.suit = key;
+      if (key === actual) b.classList.add('on');
+      b.addEventListener('click', () => {
+        const u = new URLSearchParams(location.search);
+        u.set('glb', 'suit_' + key + '.glb');
+        location.search = u.toString();
+      });
+      box.appendChild(b);
+    }
+    window.addEventListener('error', (e) => {
+      const el = document.getElementById('err');
+      if (el && document.getElementById('load').style.display !== 'none') {
+        el.textContent = 'Error: ' + (e.message || e.type);
+      }
+    });
+    setTimeout(() => {
+      const l = document.getElementById('load');
+      if (l && l.style.display !== 'none') {
+        document.querySelector('#load .spin').style.display = 'none';
+        document.getElementById('err').textContent =
+          'Tarda demasiado: revisa que los .glb y ./vendor estén servidos.';
+      }
+    }, 15000);
+  </script>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

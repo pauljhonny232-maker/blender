@@ -712,14 +712,14 @@ def build_gown():
         r *= 1.0 + 0.045 * math.cos(11 * th) + 0.02 * math.cos(23 * th)
         return r
 
-    # frente dividido en dos (hueco central)
-    parts.append(cyl_panel("Gown_FrontL", math.radians(196), math.radians(262), zs, rf, 0.007))
-    parts.append(cyl_panel("Gown_FrontR", math.radians(278), math.radians(344), zs, rf, 0.007))
+    # frente dividido en dos (hueco central por donde asoma la ropa interior)
+    parts.append(cyl_panel("Gown_FrontL", math.radians(212), math.radians(252), zs, rf, 0.007))
+    parts.append(cyl_panel("Gown_FrontR", math.radians(288), math.radians(328), zs, rf, 0.007))
     # espalda
     parts.append(cyl_panel("Gown_Back", math.radians(20), math.radians(160), zs, rf, 0.007))
     # laterales
-    parts.append(cyl_panel("Gown_SideL", math.radians(160), math.radians(196), zs, rf, 0.007))
-    parts.append(cyl_panel("Gown_SideR", math.radians(344), math.radians(380), zs, rf, 0.007))
+    parts.append(cyl_panel("Gown_SideL", math.radians(160), math.radians(212), zs, rf, 0.007))
+    parts.append(cyl_panel("Gown_SideR", math.radians(328), math.radians(380), zs, rf, 0.007))
     # cinturón
     rings = [superellipse(48, 0.0, 0.004, 1.045, 0.124, 0.090, 2.4),
              superellipse(48, 0.0, 0.004, 1.005, 0.130, 0.096, 2.4)]
@@ -893,13 +893,30 @@ def build_cape():
 
 
 def build_bodysuit():
-    """Capa interior técnica (variantes de color en materiales)."""
-    zs = [1.020, 1.10, 1.20, 1.30, 1.38]
+    """Ropa interior técnica (leotardo) con variantes de color.
+
+    Cubre torso, cadera y muslo; se asoma por la abertura de diamante del
+    corsé y por la apertura frontal de la falda.
+    """
+    parts = []
+    zs = [0.740, 0.820, 0.900, 1.020, 1.10, 1.20, 1.30, 1.38]
     rings = []
     for z in zs:
         cx, cy, rx, ry, m = interp_secs(TORSO_SECS, z)
         rings.append(superellipse(40, cx, cy, z, rx + 0.003, ry + 0.003, 2.6))
-    return shell_loft("Bodysuit", rings, 0.004)
+    parts.append(shell_loft("Bodysuit_torso", rings, 0.004))
+    # botas de muslo (muslo medio), siguiendo la sección de la pierna
+    leg_secs = [(0.860, 0.086, 0.000, 0.086, 0.100, 2.4),
+                (0.780, 0.088, 0.000, 0.079, 0.091, 2.4),
+                (0.700, 0.090, 0.002, 0.070, 0.080, 2.4),
+                (0.610, 0.091, 0.003, 0.061, 0.069, 2.4),
+                (0.520, 0.092, 0.004, 0.053, 0.060, 2.4)]
+    for side in (-1, 1):
+        tag = 'R' if side == 1 else 'L'
+        rs = [superellipse(28, side * cx, cy, z, rx + 0.003, ry + 0.003, m)
+              for (z, cx, cy, rx, ry, m) in leg_secs]
+        parts.append(loft("Bodysuit_thigh_%s" % tag, rs))
+    return join(parts, "Bodysuit")
 
 
 def build_clothes():
@@ -1355,7 +1372,8 @@ def main():
         elif nm.startswith('Bodysuit'):
             set_mat(c, mats[suit_mat])
         elif nm.startswith('DiamondCutout'):
-            set_mat(c, mats['skin'])
+            # la abertura del corsé deja ver la ropa interior, no la piel
+            set_mat(c, mats[suit_mat])
         elif nm.startswith('Seam'):
             set_mat(c, mats['seam'])
         else:

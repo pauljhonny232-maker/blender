@@ -88,9 +88,11 @@ function applyMaterialMode(mode) {
 }
 
 // --- carga ---
+// ?glb=suit_azul.glb permite cargar una variante concreta
+const MODEL = new URLSearchParams(location.search).get('glb') || './lindverne.glb';
 const loader = new GLTFLoader();
 loader.load(
-  './lindverne.glb',
+  './' + MODEL.replace(/^\.?\//, ''),
   (gltf) => {
     model = gltf.scene; // el GLB se exporta en Y-up nativo (export_yup=True)
     model.traverse((o) => {
@@ -126,7 +128,7 @@ loader.load(
   undefined,
   (e) => {
     console.error(e);
-    errEl.textContent = 'No se pudo cargar lindverne.glb: ' + (e.message || e);
+    errEl.textContent = 'No se pudo cargar ' + MODEL + ': ' + (e.message || e);
     loadEl.querySelector('.spin').style.display = 'none';
   }
 );

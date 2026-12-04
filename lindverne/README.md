@@ -33,7 +33,8 @@ el `.blend` es el resultado de ejecutar `build.py`.
 | `analyze.py` | Estadísticas del `.blend` + análisis de los renders. |
 | `ascii_view.py` | Mapa ASCII por ray-casting (front/side): permite "ver" la distribución de piezas sin abrir Blender. |
 | `render_views.py` | Re-renderiza las 5 vistas finales del `.blend` con las cámaras correctas. |
-| `export_glb.py` | Exporta el `.blend` a `viewer/lindverne.glb` en Y-up nativo (`export_yup=True`). |
+| `export_glb.py` | Exporta el `.blend` a un GLB en Y-up nativo (`export_yup=True`); acepta ruta de salida. |
+| `suits.py` | Genera las 4 variantes de ropa interior (GLB + renders). |
 | `run.sh` | Regenera el `.blend` y los renders. |
 
 ### Visor 3D en el navegador (`viewer/`)
@@ -44,9 +45,11 @@ Visor autocontenido con three.js (sin `npm install`, sin build): sirve la carpet
 |---|---|
 | `viewer/index.html` | Interfaz: import map, HUD con vistas, barra de modos. |
 | `viewer/main.js` | Escena three.js: `GLTFLoader` + `OrbitControls`, 3 luces, suelo con sombras, auto-encuadre, 5 vistas (frontal/lateral/3-4/cara/espalda), modos Material/Arcilla/Normales, alambre y auto-rotación. |
-| `viewer/lindverne.glb` | Modelo exportado (1,3 MB): 57 mallas, 24 materiales, 1 skin, 52 morph targets. |
+| `viewer/lindverne.glb` | Modelo exportado (1,3 MB): 51 mallas, 19 materiales, 1 skin, 52 morph targets. |
+| `viewer/suit_{negro,blanco,azul,rojo}.glb` | Variantes de ropa interior (mismo modelo, distinto material `Bodysuit*`). |
+| `viewer/suits.html` | Comparador de las 4 variantes: `?glb=suit_azul.glb` cambia de modelo. |
 | `viewer/vendor/` | three.js 0.187.0 copiado a mano (`three.module.js`, `three.core.js`, `GLTFLoader`, `OrbitControls`, utilidades). |
-| `viewer/check_glb.mjs` | Validación sin navegador: `node check_glb.mjs` → 0 NaN, pesos de skin normalizados, índices en rango, bbox global. |
+| `viewer/check_glb.mjs` | Validación sin navegador: `node check_glb.mjs [archivo.glb]` → 0 NaN, pesos de skin normalizados, índices en rango, bbox global. |
 
 Arranque:
 
@@ -71,6 +74,29 @@ python3 xlibs/gen.py
 
 `fast` omite los renders; `suit=negro|blanco|azul|rojo` elige la ropa interior.
 
+### Ropa interior: 4 variantes
+
+`Bodysuit` es un leotardo técnico (torso + cadera + botas de muslo) que asoma por
+**dos sitios**: la abertura de diamante del corsé y la apertura frontal de la
+falda. `suits.py` genera las cuatro variantes como GLB independientes y tres
+renders de cada una (3/4, frontal y primer plano del torso con la ropa exterior
+oculta):
+
+```bash
+python suits.py                 # negro, blanco, azul, rojo
+python suits.py blanco rojo     # solo dos
+```
+
+| Variante | Material | Color base |
+|---|---|---|
+| `negro` | `BodysuitNegro` | rgb(0.03, 0.03, 0.045) |
+| `blanco` | `BodysuitBlanco` | rgb(0.90, 0.90, 0.92) |
+| `azul` | `BodysuitAzul` | rgb(0.10, 0.16, 0.42) |
+| `rojo` | `BodysuitRojo` | rgb(0.55, 0.06, 0.10) |
+
+Renderizados: `suit_<nombre>_{34,front,inner}.png`. Para verlos en el visor,
+`viewer/suits.html` (pestañas por variante) o `index.html?glb=suit_azul.glb`.
+
 ### Piezas del modelo
 
 | Grupo | Piezas |
@@ -79,7 +105,7 @@ python3 xlibs/gen.py
 | Cabeza | `Skull`, `FacePlate`, `Eyes` (heterocroma: iris dorado + azul), `Brows`, `Nose`, `Mouth`, `Blush` |
 | Pelo | `HairCap` + `HairStrands` (masa larga, 2 coletas altas, flequillo, ahoge) + partículas |
 | Cuernos | `Horns` (ornamento negro con anillos) + `HornTips` (punta emisiva roja) |
-| Ropa | `Corset` + `CorsetPanel_L/R` + `DiamondCutout` + `Seam_L/R`, `Gown_FrontL/FrontR/Back/SideL/SideR` + `Belt`, `Cape`, `Sleeve_L/R` + `SleeveTrim`, `Glove_L/R` + `GloveTrim`, `ThighGarter`, `Boot_L/R` + `ToeCap` + `Heel` + `WingBow` + `BootTrim`, `FurCollar`, `Sakura_L/R`, `Crystal`, `Bodysuit` |
+| Ropa | `Corset` + `CorsetPanel_L/R` + `DiamondCutout` + `Seam_L/R`, `Gown_FrontL/FrontR/Back/SideL/SideR` + `Belt`, `Cape`, `Sleeve_L/R` + `SleeveTrim`, `Glove_L/R` + `GloveTrim`, `ThighGarter`, `Boot_L/R` + `ToeCap` + `Heel` + `WingBow` + `BootTrim`, `FurCollar`, `Sakura_L/R`, `Crystal`, `Bodysuit` (leotardo con botas de muslo) |
 | Rig | `Rig` (20 huesos) · 52 blendshapes ARKit · cloth sim en falda, mangas, capa y cuello |
 
 `run.sh` hace exactamente eso. El argumento `fast` (`build.py -- 3 fast`) omite los

@@ -1,8 +1,9 @@
-// Valida lindverne.glb sin navegador: geometría, materiales y skinning.
-// Uso: node check_glb.mjs
+// Valida un GLB sin navegador: geometría, materiales y skinning.
+// Uso: node check_glb.mjs [archivo.glb]   (por defecto lindverne.glb)
 import { readFileSync } from 'node:fs';
 
-const file = new URL('./lindverne.glb', import.meta.url);
+const nombre = process.argv[2] || 'lindverne.glb';
+const file = new URL('./' + nombre, import.meta.url);
 const buf = readFileSync(file);
 if (buf.readUInt32LE(0) !== 0x46546c67) throw new Error('no es glTF');
 
