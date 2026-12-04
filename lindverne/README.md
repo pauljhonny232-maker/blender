@@ -33,6 +33,7 @@ el `.blend` es el resultado de ejecutar `build.py`.
 | `analyze.py` | Estadísticas del `.blend` + análisis de los renders. |
 | `ascii_view.py` | Mapa ASCII por ray-casting (front/side): permite "ver" la distribución de piezas sin abrir Blender. |
 | `render_views.py` | Re-renderiza las 5 vistas finales del `.blend` con las cámaras correctas. |
+| `beauty.py` | Renders de presentación con iluminación de estudio (4 vistas, 1000×1300). |
 | `export_glb.py` | Exporta el `.blend` a un GLB en Y-up nativo (`export_yup=True`); acepta ruta de salida. |
 | `suits.py` | Genera las 4 variantes de ropa interior (GLB + renders). |
 | `run.sh` | Regenera el `.blend` y los renders. |
@@ -138,9 +139,12 @@ Todos los hitos se comprobaron por ray-casting y por los límites de los objetos
 2. **Ojos por capas planas extruidas** (de atrás hacia delante): blanco, iris, pupila,
    dos brillos, pestaña con flick, ceja, boca, colmillo y rubor. Todo son discos en el
    plano XZ ligeramente por delante de la placa, que es lo que los hace leerse anime.
-3. **Pelo por mechones**: masa interior (`HairCap`) + **9 mechones con onda en S**
-   (`sin(t·π·1.6)`), flequillo de 9 puntas y ahoge. El ancho de `sweep` se trató como
-   **radio** (el error que convertía el pelo en cortina).
+3. **Pelo por mechones**: casquillo (`HairCap`, abierto por delante, no baja de
+   z=1.60 para no tapar cejas ni ojos) + **7 mechones traseros con onda en S**,
+   2 mechones que enmarcan el rostro, **2 coletas altas**, flequillo de 11 puntas
+   y ahoge. El pelo solo cae por la espalda: la version anterior lo hacia tambien
+   por delante y el pecho quedaba tapado por una masa (el "sin forma" del primer
+   visor). Ancho de `HairStrands`: 0.178 m (antes 0.261).
 
 ## 5. Estructura del modelo
 

@@ -538,13 +538,14 @@ def cone(name, base, apex, r, sides=12):
 # Pelo
 # ============================================================================
 def build_hair_cap():
+    # casquillo pegado al craneo y abierto por delante (no baja de 1.60 para no
+    # tapar las cejas ni los ojos)
     secs = [
-        (1.560, 0.0, -0.010, 0.076, 0.078, 2.6),
-        (1.610, 0.0, -0.002, 0.084, 0.090, 2.6),
-        (1.660, 0.0, 0.006, 0.084, 0.092, 2.6),
-        (1.710, 0.0, 0.010, 0.074, 0.082, 2.6),
-        (1.760, 0.0, 0.010, 0.050, 0.054, 2.4),
-        (1.790, 0.0, 0.006, 0.020, 0.022, 2.2),
+        (1.600, 0.0, 0.006, 0.068, 0.070, 2.6),
+        (1.650, 0.0, 0.012, 0.072, 0.076, 2.6),
+        (1.700, 0.0, 0.014, 0.066, 0.070, 2.6),
+        (1.745, 0.0, 0.012, 0.046, 0.050, 2.4),
+        (1.780, 0.0, 0.008, 0.020, 0.022, 2.2),
     ]
     rings = [superellipse(48, cx, cy, z, rx, ry, m) for (z, cx, cy, rx, ry, m) in secs]
     return loft("HairCap", rings)
@@ -558,19 +559,16 @@ def build_strand(name, path, r0, r1, sides=10):
 def build_hair_strands():
     """Pelo plateado: masa larga + dos coletas altas + flequillo."""
     parts = []
-    # masa principal que cae por la espalda
+    # masa principal que cae por la ESPALDA (hemisferio trasero, 0-180 grados;
+    # 270 grados es el frente). Antes cubria tambien el pecho y lo tapaba todo.
     strands = [
-        (10, 1.750, 0.80, 0.021, 0.0, 0.076),
-        (45, 1.775, 0.95, 0.023, 0.4, 0.080),
-        (80, 1.785, 1.02, 0.025, 0.9, 0.082),
-        (115, 1.790, 1.06, 0.026, 1.3, 0.084),
-        (150, 1.785, 1.00, 0.025, 1.8, 0.082),
-        (185, 1.775, 0.90, 0.023, 2.3, 0.078),
-        (215, 1.770, 0.78, 0.021, 2.8, 0.080),
-        (250, 1.775, 0.72, 0.020, 3.3, 0.084),
-        (285, 1.780, 0.74, 0.020, 3.8, 0.086),
-        (320, 1.775, 0.88, 0.021, 4.3, 0.082),
-        (350, 1.765, 0.82, 0.021, 4.8, 0.078),
+        (16, 1.748, 0.98, 0.018, 0.0, 0.060),
+        (38, 1.768, 1.00, 0.020, 0.5, 0.065),
+        (60, 1.780, 1.02, 0.022, 1.0, 0.068),
+        (82, 1.786, 1.04, 0.023, 1.5, 0.069),
+        (104, 1.782, 1.02, 0.022, 2.0, 0.068),
+        (126, 1.772, 1.00, 0.020, 2.5, 0.065),
+        (148, 1.754, 0.96, 0.018, 3.0, 0.060),
     ]
     for i, (ang, z0, length, r, phase, rad0) in enumerate(strands):
         a = math.radians(ang)
@@ -579,34 +577,45 @@ def build_hair_strands():
         for k in range(segs + 1):
             t = k / segs
             z = z0 - length * t
-            rad = rad0 + 0.034 * t
-            wave = 0.020 * math.sin(t * math.pi * 1.5 + phase)
+            rad = rad0 + 0.022 * t
+            wave = 0.014 * math.sin(t * math.pi * 1.5 + phase)
             x = math.cos(a) * (rad + wave)
             y = math.sin(a) * (rad + wave) + 0.014
             pts.append(Vector((x, y, z)))
         parts.append(build_strand("Strand_%02d" % i, pts, r, r * 0.3, sides=10))
+    # dos mechones que enmarcan el rostro (cortos, no tapan el pecho)
+    for ang in (203, 337):
+        a = math.radians(ang)
+        pts = []
+        for k in range(15):
+            t = k / 14.0
+            rad = 0.064 + 0.008 * t
+            x = math.cos(a) * rad
+            y = math.sin(a) * rad + 0.014
+            pts.append(Vector((x, y, 1.735 - 0.40 * t)))
+        parts.append(build_strand("Frame_%d" % ang, pts, 0.013, 0.004, sides=8))
     # coletas altas (pigtails): suben desde la coronilla y caen por la espalda
     for side in (-1, 1):
         tag = 'R' if side == 1 else 'L'
         s = side
-        pts = [Vector((s * 0.030, 0.030, 1.740)),
-               Vector((s * 0.062, 0.040, 1.810)),
-               Vector((s * 0.078, 0.046, 1.870)),
-               Vector((s * 0.086, 0.040, 1.780)),
-               Vector((s * 0.088, 0.030, 1.640)),
-               Vector((s * 0.086, 0.024, 1.480)),
-               Vector((s * 0.080, 0.020, 1.320)),
-               Vector((s * 0.072, 0.018, 1.180))]
-        parts.append(build_strand("Pigtail_%s" % tag, pts, 0.030, 0.012, sides=12))
+        pts = [Vector((s * 0.026, 0.026, 1.735)),
+               Vector((s * 0.050, 0.034, 1.800)),
+               Vector((s * 0.062, 0.040, 1.858)),
+               Vector((s * 0.068, 0.034, 1.775)),
+               Vector((s * 0.070, 0.026, 1.645)),
+               Vector((s * 0.068, 0.021, 1.490)),
+               Vector((s * 0.063, 0.018, 1.335)),
+               Vector((s * 0.057, 0.016, 1.195))]
+        parts.append(build_strand("Pigtail_%s" % tag, pts, 0.024, 0.010, sides=12))
         # atadura de la coleta
-        ring = [Vector((s * 0.062 + 0.034 * math.cos(2 * math.pi * j / 14),
-                        0.040 + 0.034 * math.sin(2 * math.pi * j / 14), 1.805)) for j in range(14)]
-        parts.append(tube("Tie_%s" % tag, ring + [ring[0]], [0.007] * 15, sides=8))
+        ring = [Vector((s * 0.050 + 0.026 * math.cos(2 * math.pi * j / 14),
+                        0.034 + 0.026 * math.sin(2 * math.pi * j / 14), 1.798)) for j in range(14)]
+        parts.append(tube("Tie_%s" % tag, ring + [ring[0]], [0.006] * 15, sides=8))
     # flequillo
     for i in range(11):
         a = math.radians(200 + i * 20)
-        x0 = math.cos(a) * 0.072
-        y0 = math.sin(a) * 0.072 + 0.014
+        x0 = math.cos(a) * 0.062
+        y0 = math.sin(a) * 0.062 + 0.016
         pts = [Vector((x0, y0, 1.725)),
                Vector((x0 * 1.06, y0 - 0.024, 1.668)),
                Vector((x0 * 0.94, y0 - 0.036, 1.618)),
@@ -965,7 +974,7 @@ def make_mat(name, color, rough=0.5, metal=0.0, emit=None, alpha=1.0, sss=0.0, a
 def build_materials():
     return {
         'skin': make_mat("Skin", (0.97, 0.85, 0.79), rough=0.52, sss=0.22),
-        'hair': make_mat("Hair", (0.86, 0.88, 0.93), rough=0.30, aniso=0.7),
+        'hair': make_mat("Hair", (0.74, 0.78, 0.87), rough=0.42, aniso=0.6),
         'horn': make_mat("Horn", (0.035, 0.03, 0.04), rough=0.34),
         'horn_glow': make_mat("HornGlow", (0.6, 0.05, 0.05), rough=0.3, emit=(1.0, 0.08, 0.05)),
         'eye_white': make_mat("EyeWhite", (0.98, 0.98, 1.0), rough=0.15),

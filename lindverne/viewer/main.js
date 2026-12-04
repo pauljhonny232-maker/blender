@@ -7,18 +7,18 @@ const statsEl = document.getElementById('stats');
 const loadEl = document.getElementById('load');
 const errEl = document.getElementById('err');
 
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.toneMappingExposure = 1.25;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 app.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0d1016);
+scene.background = null; // el fondo lo pinta el CSS (gradiente de estudio)
 
 const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.01, 100);
 camera.position.set(2.2, 1.7, 3.2);
@@ -31,9 +31,36 @@ controls.autoRotateSpeed = 1.0;
 controls.minDistance = 0.4;
 controls.maxDistance = 12;
 
+// --- entorno (PMREM) para que los materiales PBR tengan reflexiones ---
+{
+  const env = new THREE.Scene();
+  env.background = new THREE.Color(0x1a2030);
+  const mk = (color, intensity, w, h, pos, rot) => {
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide })
+    );
+    m.material.color.multiplyScalar(intensity);
+    m.position.set(...pos);
+    m.rotation.set(...rot);
+    env.add(m);
+  };
+  // ventana principal grande y suave (frontal-izquierda, alta)
+  mk(0xffffff, 5.0, 6, 5, [-3, 4, 4], [Math.PI / 3, -Math.PI / 4, 0]);
+  // relleno frío a la derecha
+  mk(0x9fc4ff, 1.6, 5, 4, [4, 2, 3], [Math.PI / 2.4, Math.PI / 3, 0]);
+  // contra-luz cálida detrás
+  mk(0xffd9a8, 2.2, 5, 3, [0, 3, -5], [Math.PI / 2.2, Math.PI, 0]);
+  // suelo oscuro
+  mk(0x222831, 1.0, 12, 12, [0, -2, 0], [Math.PI / 2, 0, 0]);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(env, 0.06).texture;
+  pmrem.dispose();
+}
+
 // --- luces ---
-scene.add(new THREE.HemisphereLight(0xcfe0ff, 0x2a241c, 1.1));
-const key = new THREE.DirectionalLight(0xffffff, 2.6);
+scene.add(new THREE.HemisphereLight(0xcfe0ff, 0x332b22, 0.55));
+const key = new THREE.DirectionalLight(0xffffff, 2.2);
 key.position.set(2.5, 4.0, 3.0);
 key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048);
@@ -41,12 +68,13 @@ key.shadow.camera.near = 0.5;
 key.shadow.camera.far = 20;
 key.shadow.camera.left = -3; key.shadow.camera.right = 3;
 key.shadow.camera.top = 4; key.shadow.camera.bottom = -1;
-key.shadow.bias = -0.0005;
+key.shadow.bias = -0.0004;
+key.shadow.normalBias = 0.02;
 scene.add(key);
-const fill = new THREE.DirectionalLight(0x9db8ff, 0.7);
+const fill = new THREE.DirectionalLight(0x9db8ff, 0.55);
 fill.position.set(-3, 2, 2);
 scene.add(fill);
-const rim = new THREE.DirectionalLight(0xffd9a0, 1.1);
+const rim = new THREE.DirectionalLight(0xffd9a0, 1.5);
 rim.position.set(0, 3, -3);
 scene.add(rim);
 
