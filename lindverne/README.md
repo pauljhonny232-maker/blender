@@ -23,7 +23,27 @@ el `.blend` es el resultado de ejecutar `build.py`.
 | `analyze.py` | Estadísticas del `.blend` + análisis de los renders. |
 | `ascii_view.py` | Mapa ASCII por ray-casting (front/side): permite "ver" la distribución de piezas sin abrir Blender. |
 | `render_views.py` | Re-renderiza las 5 vistas finales del `.blend` con las cámaras correctas. |
+| `export_glb.py` | Exporta el `.blend` a `viewer/lindverne.glb` en Y-up nativo (`export_yup=True`). |
 | `run.sh` | Regenera el `.blend` y los renders. |
+
+### Visor 3D en el navegador (`viewer/`)
+
+Visor autocontenido con three.js (sin `npm install`, sin build): sirve la carpeta y listo.
+
+| Archivo | Descripción |
+|---|---|
+| `viewer/index.html` | Interfaz: import map, HUD con vistas, barra de modos. |
+| `viewer/main.js` | Escena three.js: `GLTFLoader` + `OrbitControls`, 3 luces, suelo con sombras, auto-encuadre, 5 vistas (frontal/lateral/3-4/cara/espalda), modos Material/Arcilla/Normales, alambre y auto-rotación. |
+| `viewer/lindverne.glb` | Modelo exportado (749 KB): 24 mallas, 13 materiales, 1 skin, 52 morph targets. |
+| `viewer/vendor/` | three.js 0.187.0 copiado a mano (`three.module.js`, `three.core.js`, `GLTFLoader`, `OrbitControls`, utilidades). |
+| `viewer/check_glb.mjs` | Validación sin navegador: `node check_glb.mjs` → 0 NaN, pesos de skin normalizados, índices en rango, bbox global. |
+
+Arranque:
+
+```bash
+cd viewer && python3 -m http.server 8000 --bind 0.0.0.0
+# abrir http://localhost:8000
+```
 
 ## 2. Requisitos y arranque
 

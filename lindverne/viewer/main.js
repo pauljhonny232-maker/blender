@@ -34,7 +34,7 @@ controls.maxDistance = 12;
 // --- luces ---
 scene.add(new THREE.HemisphereLight(0xcfe0ff, 0x2a241c, 1.1));
 const key = new THREE.DirectionalLight(0xffffff, 2.6);
-key.position.set(2.5, -3.0, 4.0);
+key.position.set(2.5, 4.0, 3.0);
 key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048);
 key.shadow.camera.near = 0.5;
@@ -44,7 +44,7 @@ key.shadow.camera.top = 4; key.shadow.camera.bottom = -1;
 key.shadow.bias = -0.0005;
 scene.add(key);
 const fill = new THREE.DirectionalLight(0x9db8ff, 0.7);
-fill.position.set(-3, -2, 2);
+fill.position.set(-3, 2, 2);
 scene.add(fill);
 const rim = new THREE.DirectionalLight(0xffd9a0, 1.1);
 rim.position.set(0, 3, -3);
@@ -92,7 +92,7 @@ const loader = new GLTFLoader();
 loader.load(
   './lindverne.glb',
   (gltf) => {
-    model = gltf.scene; // el GLB ya está en Y-up nativo
+    model = gltf.scene; // el GLB se exporta en Y-up nativo (export_yup=True)
     model.traverse((o) => {
       if (o.isMesh) {
         o.castShadow = true;
@@ -145,7 +145,7 @@ function setView(name) {
   const v = VIEWS[name];
   if (!v) return;
   // la cara tiene su propio centro; el resto usa el centro del modelo
-  const base = v.face ? new THREE.Vector3(0, 0.0, 1.693) : modelCenter.clone();
+  const base = v.face ? new THREE.Vector3(0, 1.693, 0) : modelCenter.clone();
   const dir = new THREE.Vector3(v.dir[0], v.dir[1], v.dir[2]).normalize();
   camera.position.copy(base).addScaledVector(dir, v.d);
   controls.target.set(base.x, v.tgt, base.z);
