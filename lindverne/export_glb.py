@@ -1,6 +1,6 @@
-Exporta lindverne.blend a GLB en Y-up nativo (export_yup=True).
+"""Exporta lindverne.blend a GLB en Y-up nativo (export_yup=True).
 Asi three.js recibe el modelo ya orientado y las bind matrices del skinning
-son correctas: el visor no tiene que rotar nada.
+son correctas: el visor no tiene que rotar nada."""
 import bpy
 
 bpy.ops.wm.open_mainfile(filepath='/home/user/blender/lindverne/lindverne.blend')

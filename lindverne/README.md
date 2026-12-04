@@ -4,10 +4,19 @@ Reconstrucción paramétrica del personaje de ZZZ hecha **directamente con el mo
 Blender** (no con un motor externo). Todo el geometría se genera por código con `bpy`;
 el `.blend` es el resultado de ejecutar `build.py`.
 
-> Nota de procedencia: no se encontraron en Drive ni en el repo los archivos de Forma
-> ni la ilustración de referencia. Se reconstruyó el personaje a partir del brief
-> (medidas, decisiones de modelado y plan de 7 pasos). Si subes la ilustración o el
-> `.blend`/código de Forma, se puede ajustar el diseño para clavar la fidelidad.
+> Nota de procedencia: no se encontraron en Drive ni en el repo los archivos de Forma.
+> La **referencia usada es el diseño canónico** de Lindverne Sunbringer (Zenless Zone
+> Zero, HoYoverse): pelo largo plateado medio recogido en coletas altas, heterocromía
+> (ojo izquierdo dorado, derecho azul), cuernos negros con brillo rojo, vestido
+> blindado azul-negro con corsé y abertura de diamante, mangas separadas azules,
+> guantes negros, garter, botas con lazos-alas y puntera dorada, cuello de piel y
+> adornos sakura. Se verificó con el modelo real del juego (skowt.cc, 1.68 m) y con
+> modelos FBX de ZZZ (Anbi: 17.848 caras de cuerpo, 136 huesos, UV0+UV2).
+>
+> Limitación honesta: el visor de skowt.cc **bloquea el acceso automatizado** a los
+> archivos del modelo original (HTTP 409 `gate:reload`; el visor oficial también
+> falla con `unwrap`), y GitHub no aloja el FBX de Lindverne. Así que la réplica es
+> **paramétrica a partir del diseño**, no una extracción del asset original.
 
 ---
 
@@ -16,7 +25,8 @@ el `.blend` es el resultado de ejecutar `build.py`.
 | Archivo | Descripción |
 |---|---|
 | `build.py` | Generador paramétrico completo (cuerpo, cara, pelo, ropa, rig, blendshapes, cloth, partículas, materiales, luces y renders). |
-| `lindverne.blend` | Escena final: 28 objetos, rig y 52 blendshapes. |
+| `build_v1.py` | Versión anterior (interpretación genérica con chaqueta y falda), como punto de comparación. |
+| `lindverne.blend` | Escena final: 56 objetos, rig de 20 huesos y 52 blendshapes. |
 | `preview_*.png` | Vistas de arcilla (frontal, lateral, 3/4) para validar geometría. |
 | `look_*.png` | Vistas finales con materiales (frontal, lateral, 3/4, cara, espalda). |
 | `check.py` | Informe numérico: vértices/caras, aristas no manífolas, anchos por altura, simetría. |
@@ -34,7 +44,7 @@ Visor autocontenido con three.js (sin `npm install`, sin build): sirve la carpet
 |---|---|
 | `viewer/index.html` | Interfaz: import map, HUD con vistas, barra de modos. |
 | `viewer/main.js` | Escena three.js: `GLTFLoader` + `OrbitControls`, 3 luces, suelo con sombras, auto-encuadre, 5 vistas (frontal/lateral/3-4/cara/espalda), modos Material/Arcilla/Normales, alambre y auto-rotación. |
-| `viewer/lindverne.glb` | Modelo exportado (749 KB): 24 mallas, 13 materiales, 1 skin, 52 morph targets. |
+| `viewer/lindverne.glb` | Modelo exportado (1,3 MB): 57 mallas, 24 materiales, 1 skin, 52 morph targets. |
 | `viewer/vendor/` | three.js 0.187.0 copiado a mano (`three.module.js`, `three.core.js`, `GLTFLoader`, `OrbitControls`, utilidades). |
 | `viewer/check_glb.mjs` | Validación sin navegador: `node check_glb.mjs` → 0 NaN, pesos de skin normalizados, índices en rango, bbox global. |
 
@@ -56,7 +66,21 @@ python3 -m venv .venv
 # stubs de libXrender/libXfixes/libXi/libxkbcommon/libSM/libICE/libGL
 python3 xlibs/gen.py
 .venv/bin/python lindverne/build.py -- 3        # reconstruye todo + renders
+.venv/bin/python lindverne/build.py -- 3 fast suit=azul   # sin renders, ropa interior azul
 ```
+
+`fast` omite los renders; `suit=negro|blanco|azul|rojo` elige la ropa interior.
+
+### Piezas del modelo
+
+| Grupo | Piezas |
+|---|---|
+| Cuerpo | `Body` (torso, busto, brazos, piernas, manos de 5 dedos) |
+| Cabeza | `Skull`, `FacePlate`, `Eyes` (heterocroma: iris dorado + azul), `Brows`, `Nose`, `Mouth`, `Blush` |
+| Pelo | `HairCap` + `HairStrands` (masa larga, 2 coletas altas, flequillo, ahoge) + partículas |
+| Cuernos | `Horns` (ornamento negro con anillos) + `HornTips` (punta emisiva roja) |
+| Ropa | `Corset` + `CorsetPanel_L/R` + `DiamondCutout` + `Seam_L/R`, `Gown_FrontL/FrontR/Back/SideL/SideR` + `Belt`, `Cape`, `Sleeve_L/R` + `SleeveTrim`, `Glove_L/R` + `GloveTrim`, `ThighGarter`, `Boot_L/R` + `ToeCap` + `Heel` + `WingBow` + `BootTrim`, `FurCollar`, `Sakura_L/R`, `Crystal`, `Bodysuit` |
+| Rig | `Rig` (20 huesos) · 52 blendshapes ARKit · cloth sim en falda, mangas, capa y cuello |
 
 `run.sh` hace exactamente eso. El argumento `fast` (`build.py -- 3 fast`) omite los
 renders para iterar rápido.
