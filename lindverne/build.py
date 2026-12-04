@@ -1100,7 +1100,7 @@ def main():
 
     # --- look renders ---
     if not fast:
-        aim(cam, (0, 0, 0.98))
+        cam.location = Vector((0.0, -4.0, 1.05)); aim(cam, (0, 0, 0.98))
         render(scene, '/home/user/blender/lindverne/look_front.png')
         cam.location = Vector((4.0, 0.0, 1.05)); aim(cam, (0, 0, 0.98))
         render(scene, '/home/user/blender/lindverne/look_side.png')

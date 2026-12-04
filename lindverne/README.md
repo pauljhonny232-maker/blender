@@ -22,6 +22,7 @@ el `.blend` es el resultado de ejecutar `build.py`.
 | `check.py` | Informe numérico: vértices/caras, aristas no manífolas, anchos por altura, simetría. |
 | `analyze.py` | Estadísticas del `.blend` + análisis de los renders. |
 | `ascii_view.py` | Mapa ASCII por ray-casting (front/side): permite "ver" la distribución de piezas sin abrir Blender. |
+| `render_views.py` | Re-renderiza las 5 vistas finales del `.blend` con las cámaras correctas. |
 | `run.sh` | Regenera el `.blend` y los renders. |
 
 ## 2. Requisitos y arranque
