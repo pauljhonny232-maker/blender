@@ -70,6 +70,7 @@ key.shadow.camera.left = -3; key.shadow.camera.right = 3;
 key.shadow.camera.top = 4; key.shadow.camera.bottom = -1;
 key.shadow.bias = -0.0004;
 key.shadow.normalBias = 0.02;
+key.shadow.camera.updateProjectionMatrix();
 scene.add(key);
 const fill = new THREE.DirectionalLight(0x9db8ff, 0.55);
 fill.position.set(-3, 2, 2);
